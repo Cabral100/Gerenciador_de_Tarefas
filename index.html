@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tarefas</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="background-canvas"></div>
+
+    <div id="auth-container" class="container">
+        <div id="login-view">
+            <h2 class="auth-title">Bem-vindo(a) de volta!</h2>
+            <p class="auth-subtitle">Acesse sua conta para gerenciar suas tarefas.</p>
+            <form id="login-form" class="auth-form">
+                <input id="login-username" name="username" type="text" required placeholder="Nome de usuário">
+                <div class="password-wrapper">
+                    <input id="login-password" name="password" type="password" required placeholder="Senha">
+                    <i class="ph ph-eye-slash password-toggle-icon"></i>
+                </div>
+                <p id="login-error" class="error-message"></p>
+                <button type="submit" class="button-primary">Entrar</button>
+            </form>
+            <p class="auth-switch">Não tem uma conta? <a href="#" id="show-register">Registre-se</a></p>
+        </div>
+        <div id="register-view" class="hidden">
+            <h2 class="auth-title">Crie sua Conta</h2>
+            <p class="auth-subtitle">É rápido e fácil!</p>
+            <form id="register-form" class="auth-form">
+                <input id="register-username" name="username" type="text" required placeholder="Escolha um nome de usuário">
+                <div class="password-wrapper">
+                    <input id="register-password" name="password" type="password" required placeholder="Crie uma senha">
+                    <i class="ph ph-eye-slash password-toggle-icon"></i>
+                </div>
+                <p id="register-error" class="error-message"></p>
+                <button type="submit" class="button-primary">Registrar</button>
+            </form>
+            <p class="auth-switch">Já tem uma conta? <a href="#" id="show-login">Faça login</a></p>
+        </div>
+    </div>
+
+    <div id="app-container" class="container-app hidden">
+        <header class="app-header">
+            <div>
+                <h1>Quadro de Tarefas</h1>
+                <p>Bem-vindo(a), <span id="current-user"></span>!</p>
+            </div>
+            <div class="header-controls">
+                <div class="search-wrapper">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Buscar tarefas...">
+                </div>
+                <div class="theme-switcher">
+                    <i class="ph ph-sun"></i>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <i class="ph ph-moon"></i>
+                </div>
+                <button id="logout-btn" class="button-logout">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <form id="add-task-form">
+                <input type="text" id="task-input" placeholder="Adicionar nova tarefa..." required>
+                <input type="datetime-local" id="task-due-date" title="Data e hora de entrega">
+                <select id="task-priority" title="Qual é a prioridade da tarefa?">
+                    <option value="" disabled selected>Prioridade</option>
+                    <option value="low">Baixa</option>
+                    <option value="medium">Média</option>
+                    <option value="high">Alta</option>
+                </select>
+                <button type="submit" class="button-add">
+                    <i class="ph ph-plus-circle"></i>
+                    <span>Adicionar</span>
+                </button>
+            </form>
+
+            <div id="task-board">
+                <div class="status-column" id="col-todo">
+                    <div class="column-header status-todo">
+                        <h3>A Fazer</h3><span class="task-count" id="count-todo">0</span>
+                        <div class="sort-buttons">
+                            <button class="sort-btn" data-sort-by="priority" data-column="aFazer" title="Ordenar por Prioridade"><i class="ph ph-sort-ascending"></i></button>
+                            <button class="sort-btn" data-sort-by="dueDate" data-column="aFazer" title="Ordenar por Data"><i class="ph ph-calendar-blank"></i></button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="task-list-todo"></ul>
+                </div>
+                <div class="status-column" id="col-inprogress">
+                    <div class="column-header status-inprogress">
+                        <h3>Em Progresso</h3><span class="task-count" id="count-inprogress">0</span>
+                        <div class="sort-buttons">
+                            <button class="sort-btn" data-sort-by="priority" data-column="emProgresso" title="Ordenar por Prioridade"><i class="ph ph-sort-ascending"></i></button>
+                            <button class="sort-btn" data-sort-by="dueDate" data-column="emProgresso" title="Ordenar por Data"><i class="ph ph-calendar-blank"></i></button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="task-list-inprogress"></ul>
+                </div>
+                 <div class="status-column" id="col-blocked">
+                    <div class="column-header status-blocked">
+                        <h3>Bloqueada</h3><span class="task-count" id="count-blocked">0</span>
+                        <div class="sort-buttons">
+                             <button class="sort-btn" data-sort-by="priority" data-column="bloqueada" title="Ordenar por Prioridade"><i class="ph ph-sort-ascending"></i></button>
+                             <button class="sort-btn" data-sort-by="dueDate" data-column="bloqueada" title="Ordenar por Data"><i class="ph ph-calendar-blank"></i></button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="task-list-blocked"></ul>
+                </div>
+                <div class="status-column" id="col-completed">
+                    <div class="column-header status-completed">
+                        <h3>Concluída</h3><span class="task-count" id="count-completed">0</span>
+                        <div class="sort-buttons">
+                             <button class="sort-btn" data-sort-by="priority" data-column="concluida" title="Ordenar por Prioridade"><i class="ph ph-sort-ascending"></i></button>
+                             <button class="sort-btn" data-sort-by="dueDate" data-column="concluida" title="Ordenar por Data"><i class="ph ph-calendar-blank"></i></button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="task-list-completed"></ul>
+                </div>
+                 <div class="status-column" id="col-archived">
+                    <div class="column-header status-archived">
+                        <h3>Arquivadas</h3><span class="task-count" id="count-archived">0</span>
+                        <div class="sort-buttons">
+                            <button class="sort-btn" data-sort-by="priority" data-column="arquivada" title="Ordenar por Prioridade"><i class="ph ph-sort-ascending"></i></button>
+                            <button class="sort-btn" data-sort-by="dueDate" data-column="arquivada" title="Ordenar por Data"><i class="ph ph-calendar-blank"></i></button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="task-list-archived"></ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-overlay" class="hidden">
+        <div id="edit-task-modal" class="modal hidden">
+            <div class="modal-header">
+                <h2>Editar Tarefa</h2>
+                <button class="close-modal-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-content">
+                <form id="edit-task-form">
+                    <label for="edit-task-text">Tarefa</label>
+                    <input type="text" id="edit-task-text" required>
+                    
+                    <label for="edit-task-description">Descrição (Opcional)</label>
+                    <textarea id="edit-task-description" rows="4" placeholder="Adicione mais detalhes sobre a tarefa..."></textarea>
+
+                    <label for="edit-task-due-date">Data de Entrega</label>
+                    <input type="datetime-local" id="edit-task-due-date">
+                    
+                    <label for="edit-task-priority">Prioridade</label>
+                    <select id="edit-task-priority">
+                        <option value="low">Baixa</option>
+                        <option value="medium">Média</option>
+                        <option value="high">Alta</option>
+                    </select>
+                    <div class="modal-actions">
+                         <button type="button" class="button-secondary close-modal-btn">Cancelar</button>
+                         <button type="submit" class="button-primary">Salvar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="confirm-delete-modal" class="modal hidden">
+            <div class="modal-header">
+                <h2>Confirmar Exclusão</h2>
+            </div>
+            <div class="modal-content">
+                <p>Você tem certeza que deseja excluir esta tarefa? Esta ação não pode ser desfeita.</p>
+                <div class="modal-actions">
+                    <button type="button" class="button-secondary close-modal-btn">Cancelar</button>
+                    <button type="button" id="confirm-delete-btn" class="button-danger">Sim, Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="js/script.js"></script>
+
+</body>
+</html>

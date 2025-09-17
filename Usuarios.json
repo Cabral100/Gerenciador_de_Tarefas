@@ -1,0 +1,10 @@
+{
+    "lucas": {
+        "username": "lucas",
+        "passwordHash": "hash_be32"
+    },
+    "pedro": {
+        "username": "pedro",
+        "passwordHash": "hash_be32"
+    }
+}
