@@ -1,19 +1,14 @@
-// server.js
 
-// 1. Importar as bibliotecas necessárias
-const express = require('express'); // Para criar o servidor
-const fs = require('fs').promises; // Para ler e escrever arquivos de forma assíncrona
+const express = require('express');
+const fs = require('fs').promises; // Usamos a versão com promessas do fs
 const path = require('path'); // Para trabalhar com caminhos de arquivos
 
-// 2. Inicializar o servidor
 const app = express();
-const PORT = 3000; // A porta em que nosso servidor vai rodar
+const PORT = 3000;
 
-// 3. Middlewares: Funções que preparam nosso servidor
 app.use(express.json()); // Permite que o servidor entenda JSON vindo do front-end
 app.use(express.static(__dirname)); // Serve os arquivos estáticos (HTML, CSS, JS da pasta raiz)
 
-// --- Funções Auxiliares para ler e escrever nos arquivos JSON ---
 const usuariosFilePath = path.join(__dirname, 'Usuarios.json');
 const tarefasFilePath = path.join(__dirname, 'Tarefas.json');
 
@@ -22,7 +17,6 @@ const lerBancoDeDados = async (filePath) => {
         const data = await fs.readFile(filePath, 'utf-8');
         return JSON.parse(data);
     } catch (error) {
-        // Se o arquivo não existir ou estiver vazio, retorna um objeto vazio
         return {};
     }
 };
@@ -31,7 +25,6 @@ const escreverBancoDeDados = async (filePath, data) => {
     await fs.writeFile(filePath, JSON.stringify(data, null, 4), 'utf-8');
 };
 
-// --- API: Os "endereços" que o front-end vai chamar ---
 
 // Endpoint para REGISTRAR um novo usuário
 app.post('/api/register', async (req, res) => {
@@ -85,7 +78,6 @@ app.post('/api/tasks/:username', async (req, res) => {
 });
 
 
-// 4. Ligar o servidor
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}`);
     console.log('Agora você pode acessar a aplicação no seu navegador!');

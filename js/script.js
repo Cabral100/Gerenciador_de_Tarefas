@@ -37,8 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let tarefas = [];
     let usuarioLogado = null;
     let idItemArrastado = null;
-    let idTarefaParaModificar = null;
-    let ordenacaoAtual = {}; 
+    let idTarefaParaModificar = null; 
     
     
     const gerarHashSenha = (senha) => {
@@ -58,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const resposta = await fetch(`/api/tasks/${usuarioLogado}`);
             tarefas = await resposta.json();
-            renderizarTarefas(); // Re-renderiza a UI com as tarefas carregadas.
+            renderizarTarefas(); 
         } catch (erro) {
             console.error('Erro ao buscar tarefas:', erro);
             alert('Não foi possível carregar as tarefas.');
@@ -82,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    const tratarRegistro = async (e) => {
+    const registrarUsuario = async (e) => {
         e.preventDefault(); // Impede o recarregamento da página.
         const nomeUsuario = ui.formularioRegistro.username.value.trim().toLowerCase();
         const senha = ui.formularioRegistro.password.value.trim();
@@ -91,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ui.erroRegistro.textContent = 'Por favor, preencha todos os campos.';
             return;
         }
-
+            
         const resposta = await fetch('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -101,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (resultado.success) {
             alert('Conta criada com sucesso! Por favor, faça o login.');
-            tratarTrocaAutenticacao(false); // Mostra a tela de login.
+            alternarVisualizacaoAutenticacao(false);
             ui.formularioRegistro.reset();
         } else {
             ui.erroRegistro.textContent = resultado.message;
@@ -109,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     
-    const tratarLogin = async (e) => {
+    const fazerLogin = async (e) => {
         e.preventDefault();
 
         const nomeUsuario = ui.formularioLogin.username.value.trim().toLowerCase();
@@ -130,14 +129,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
     
-    const tratarLogout = () => { 
+    const fazerLogout = () => { 
         sessionStorage.removeItem('usuarioLogado'); 
         iniciarApp(); 
     };
 
-    // Adiciona uma nova tarefa ao estado e persiste a mudança.
-    const tratarAdicionarTarefa = async (e) => {
+    const adicionarTarefa = async (e) => {
         e.preventDefault();
+
+        //Trim remove espaços em branco desnecessários.
         const textoTarefa = ui.inputTarefa.value.trim();
         const prioridade = ui.inputPrioridadeTarefa.value;
         
@@ -164,8 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Salva as edições feitas em uma tarefa existente.
-    const tratarSalvarEdicaoTarefa = async (e) => {
+    const salvarEdicaoTarefa = async (e) => {
         e.preventDefault();
         const tarefa = tarefas.find(t => t.id === idTarefaParaModificar);
         if (tarefa) {
@@ -180,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const tratarConfirmarExclusao = async () => {
+    const confirmarExclusao = async () => {
         tarefas = tarefas.filter(t => t.id !== idTarefaParaModificar);
         renderizarTarefas();
         await salvarTarefasDoUsuario();
@@ -193,34 +192,13 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('tema', tema);
     };
 
-    const tratarMudancaTema = () => {
+    const mudarTema = () => {
         const novoTema = ui.corpo.classList.contains('light-theme') ? 'dark' : 'light';
         aplicarTema(novoTema);
     };
 
-    // Filtra as tarefas exibidas com base no termo de busca.
-    const tratarBusca = () => renderizarTarefas();
+    const buscarTarefas = () => renderizarTarefas();
 
-    //Controle de ordenacao de tarefas.
-    const tratarOrdenacao = (e) => {
-        const botao = e.target.closest('.sort-btn');
-        if (!botao) return;
-
-        const { sortBy, column } = botao.dataset;
-        // Verifica a direção atual ou assume 'desc' como padrão.
-        const direcaoAtual = ordenacaoAtual[column]?.dir || 'desc';
-        // Inverte a direção.
-        const novaDirecao = direcaoAtual === 'asc' ? 'desc' : 'asc';
-        
-        ordenacaoAtual[column] = { by: sortBy, dir: novaDirecao };
-        
-        pegarTodos(`.sort-btn[data-column="${column}"]`).forEach(b => b.classList.remove('active'));
-        botao.classList.add('active');
-        
-        renderizarTarefas();
-    };
-
-    //Renderizaçao inicial da aplicaçao.
     const iniciarApp = () => {
         usuarioLogado = sessionStorage.getItem('usuarioLogado');
         const estaLogado = !!usuarioLogado;
@@ -241,14 +219,14 @@ document.addEventListener('DOMContentLoaded', () => {
         aplicarTema(temaSalvo);
     };
 
-    // Alterna entre as telas de login e registro.
-    const tratarTrocaAutenticacao = (mostrarRegistro) => { 
+    const alternarVisualizacaoAutenticacao = (mostrarRegistro) => { 
         ui.telaLogin.classList.toggle('hidden', mostrarRegistro); 
         ui.telaRegistro.classList.toggle('hidden', !mostrarRegistro); 
         ui.erroLogin.textContent = ''; 
         ui.erroRegistro.textContent = ''; 
     };
     
+    //Tela de edição de tarefa.
     const abrirModal = (elementoModal) => { 
         ui.sobreposicaoModal.classList.remove('hidden'); 
         elementoModal.classList.remove('hidden'); 
@@ -347,31 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return acc;
         }, {});
 
-        
-        for (const status in ordenacaoAtual) {
-            if (tarefasPorStatus[status]) {
-                const { by, dir } = ordenacaoAtual[status];
-                const mult = dir === 'asc' ? 1 : -1; 
-                
-                // Usa o método `sort` do array para ordenar as tarefas.
-                tarefasPorStatus[status].sort((a, b) => {
-                    if (by === 'priority') {
-                        const prioridades = { high: 3, medium: 2, low: 1 };
-                        return (prioridades[a.prioridade] - prioridades[b.prioridade]) * mult;
-                    }
-                    if (by === 'dueDate') {
-                        //Datas nulas sempre no final
-                        const dataA = a.dataEntrega ? new Date(a.dataEntrega).getTime() : (dir === 'asc' ? Infinity : -Infinity);
-                        const dataB = b.dataEntrega ? new Date(b.dataEntrega).getTime() : (dir === 'asc' ? Infinity : -Infinity);
-                        return (dataA - dataB) * mult;
-                    }
-                    return 0;
-                });
-            }
-        }
-        
        
-        // `mapaStatusParaId` conecta o nome do status no estado (ex: 'aFazer') com o ID do elemento da lista no HTML (ex: 'task-list-todo').
         const mapaStatusParaId = { aFazer: 'task-list-todo', emProgresso: 'task-list-inprogress', bloqueada: 'task-list-blocked', concluida: 'task-list-completed', arquivada: 'task-list-archived' };
         for (const statusId in tarefasPorStatus) {
             const listaEl = pegarElemento(mapaStatusParaId[statusId]);
@@ -395,11 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     //Drag and drop
-    const tratarCliqueQuadroTarefas = async (e) => {
-        // Encontra o botão mais próximo que foi clicado.
+    const gerenciarCliqueQuadro = async (e) => {
         const botao = e.target.closest('button');
-        // Se não for um botão ou for um botão de ordenação, ignora.
-        if (!botao || botao.classList.contains('sort-btn')) return; // Ignora botões de ordenação
+        if (!botao) return;
         
         // Encontra o card de tarefa (`<li>`) pai do elemento clicado.
         const elementoTarefa = e.target.closest('.task-item');
@@ -412,7 +364,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Verifica qual botão foi clicado e executa a ação correspondente.
         if (botao.classList.contains('edit-btn')) {
-            // Preenche o modal de edição com os dados da tarefa.
             pegarElemento('edit-task-text').value = tarefa.texto;
             pegarElemento('edit-task-description').value = tarefa.descricao || '';
             pegarElemento('edit-task-due-date').value = tarefa.dataEntrega;
@@ -428,16 +379,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     
-    const tratarInicioArrasto = (e) => { 
+    const iniciarArrasto = (e) => { 
         if (e.target.classList.contains('task-item')) { 
             idItemArrastado = Number(e.target.dataset.id); 
-            // Adiciona a classe 'dragging' para feedback visual.
             setTimeout(() => e.target.classList.add('dragging'), 0); 
         } 
     };
 
     
-    const tratarFimArrasto = (e) => { 
+    const finalizarArrasto = (e) => { 
         if (e.target.classList.contains('task-item')) { 
             e.target.classList.remove('dragging'); 
             idItemArrastado = null; 
@@ -445,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     //Evento que é acionado quando o item arrastado está sobre uma área invalida.
-    const tratarSobreposicaoArrasto = (e) => { 
+    const aoArrastarSobre = (e) => { 
         e.preventDefault(); 
         const coluna = e.target.closest('.status-column'); 
         if (coluna) { 
@@ -456,19 +406,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     
-    const tratarSoltar = async (e) => { 
+    const aoSoltar = async (e) => { 
         e.preventDefault(); 
         pegarTodos('.status-column').forEach(col => col.classList.remove('drag-over')); 
         const coluna = e.target.closest('.status-column'); 
         
         if (coluna && idItemArrastado !== null) { 
-            // Mapeia o ID da coluna para o status correspondente no estado.
             const mapaStatus = { 'todo': 'aFazer', 'inprogress': 'emProgresso', 'blocked': 'bloqueada', 'completed': 'concluida', 'archived': 'arquivada' }; 
             let novoStatus = mapaStatus[coluna.id.replace('col-', '')];
             
             const tarefa = tarefas.find(t => t.id === idItemArrastado); 
             
-            // Se a tarefa foi movida para uma nova coluna, atualiza o estado.
+            //Atualiza o status da tarefa ao esta ser movida para uma nova coluna.
             if (tarefa && tarefa.status !== novoStatus) { 
                 tarefa.status = novoStatus; 
                 renderizarTarefas(); 
@@ -479,29 +428,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //Configura todos os ouvintes de eventos da aplicação.
     const configurarOuvintesDeEventos = () => {
-        ui.linkMostrarRegistro.addEventListener('click', (e) => { e.preventDefault(); tratarTrocaAutenticacao(true); });
-        ui.linkMostrarLogin.addEventListener('click', (e) => { e.preventDefault(); tratarTrocaAutenticacao(false); });
-        ui.formularioRegistro.addEventListener('submit', tratarRegistro);
-        ui.formularioLogin.addEventListener('submit', tratarLogin);
-        ui.botaoSair.addEventListener('click', tratarLogout);
+        ui.linkMostrarRegistro.addEventListener('click', (e) => { e.preventDefault(); alternarVisualizacaoAutenticacao(true); });
+        ui.linkMostrarLogin.addEventListener('click', (e) => { e.preventDefault(); alternarVisualizacaoAutenticacao(false); });
+        ui.formularioRegistro.addEventListener('submit', registrarUsuario);
+        ui.formularioLogin.addEventListener('submit', fazerLogin);
+        ui.botaoSair.addEventListener('click', fazerLogout);
         
-        ui.formularioAdicionarTarefa.addEventListener('submit', tratarAdicionarTarefa);
-        ui.formularioEditarTarefa.addEventListener('submit', tratarSalvarEdicaoTarefa);
-        ui.botaoConfirmarExclusao.addEventListener('click', tratarConfirmarExclusao);
+        ui.formularioAdicionarTarefa.addEventListener('submit', adicionarTarefa);
+        ui.formularioEditarTarefa.addEventListener('submit', salvarEdicaoTarefa);
+        ui.botaoConfirmarExclusao.addEventListener('click', confirmarExclusao);
         ui.botoesFecharModal.forEach(btn => btn.addEventListener('click', fecharModal));
         ui.sobreposicaoModal.addEventListener('click', (e) => { if (e.target === ui.sobreposicaoModal) fecharModal(); });
         ui.botoesVisibilidadeSenha.forEach(icone => icone.addEventListener('click', alternarVisibilidadeSenha));
         
-        ui.quadroTarefas.addEventListener('click', tratarCliqueQuadroTarefas);
-        ui.quadroTarefas.addEventListener('click', tratarOrdenacao); // Também usa delegação
+        ui.quadroTarefas.addEventListener('click', gerenciarCliqueQuadro);
         
-        ui.quadroTarefas.addEventListener('dragstart', tratarInicioArrasto);
-        ui.quadroTarefas.addEventListener('dragend', tratarFimArrasto);
-        ui.quadroTarefas.addEventListener('dragover', tratarSobreposicaoArrasto);
-        ui.quadroTarefas.addEventListener('drop', tratarSoltar);
+        ui.quadroTarefas.addEventListener('dragstart', iniciarArrasto);
+        ui.quadroTarefas.addEventListener('dragend', finalizarArrasto);
+        ui.quadroTarefas.addEventListener('dragover', aoArrastarSobre);
+        ui.quadroTarefas.addEventListener('drop', aoSoltar);
         
-        ui.interruptorTema.addEventListener('change', tratarMudancaTema);
-        ui.inputBusca.addEventListener('input', tratarBusca);
+        ui.interruptorTema.addEventListener('change', mudarTema);
+        ui.inputBusca.addEventListener('input', buscarTarefas);
     };
 
  
