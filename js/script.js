@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const salvarTarefasDoUsuario = async () => {
         if (!usuarioLogado) return;
         try {
+            // Envia as tarefas atualizadas para o servidor.
             await fetch(`/api/tasks/${usuarioLogado}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -180,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const confirmarExclusao = async () => {
+        // Remove a tarefa do array pelo ID.
         tarefas = tarefas.filter(t => t.id !== idTarefaParaModificar);
         renderizarTarefas();
         await salvarTarefasDoUsuario();
@@ -197,10 +199,12 @@ document.addEventListener('DOMContentLoaded', () => {
         aplicarTema(novoTema);
     };
 
+    // Filtra e renderiza tarefas conforme o termo de busca.
     const buscarTarefas = () => renderizarTarefas();
 
     const iniciarApp = () => {
         usuarioLogado = sessionStorage.getItem('usuarioLogado');
+        // Converte para booleano.
         const estaLogado = !!usuarioLogado;
         
         ui.corpo.classList.toggle('auth-visible', !estaLogado);
@@ -306,10 +310,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     
     const renderizarTarefas = () => {
-        // 1. Limpa todas as listas de tarefas existentes no DOM.
+        // Limpa todas as listas de tarefas existentes no DOM.
         pegarTodos('.task-list').forEach(lista => lista.innerHTML = '');
 
-        // 2. Filtra as tarefas com base no termo de busca.
+        // Filtra as tarefas com base no termo de busca.
         const termoBusca = ui.inputBusca.value.toLowerCase();
         let tarefasFiltradas = termoBusca
             ? tarefas.filter(t => 
@@ -318,14 +322,14 @@ document.addEventListener('DOMContentLoaded', () => {
             )
             : [...tarefas]; // Usa uma cópia do array se não houver busca.
 
-        // 3. Agrupa as tarefas filtradas por status em um novo objeto.
+        // Agrupa as tarefas filtradas por status em um novo objeto.
         const tarefasPorStatus = tarefasFiltradas.reduce((acc, t) => {
             if (!acc[t.status]) acc[t.status] = [];
             acc[t.status].push(t);
             return acc;
         }, {});
-
-       
+        
+        // Mapeia IDs de status para IDs de listas no DOM.
         const mapaStatusParaId = { aFazer: 'task-list-todo', emProgresso: 'task-list-inprogress', bloqueada: 'task-list-blocked', concluida: 'task-list-completed', arquivada: 'task-list-archived' };
         for (const statusId in tarefasPorStatus) {
             const listaEl = pegarElemento(mapaStatusParaId[statusId]);
@@ -357,7 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const elementoTarefa = e.target.closest('.task-item');
         if (!elementoTarefa) return;
         
-        // Pega o ID da tarefa do `dataset` do elemento e a encontra no array de estado.
         idTarefaParaModificar = Number(elementoTarefa.dataset.id);
         const tarefa = tarefas.find(t => t.id === idTarefaParaModificar);
         if (!tarefa) return;
@@ -413,6 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (coluna && idItemArrastado !== null) { 
             const mapaStatus = { 'todo': 'aFazer', 'inprogress': 'emProgresso', 'blocked': 'bloqueada', 'completed': 'concluida', 'archived': 'arquivada' }; 
+            // Determina o novo status com base na coluna onde o item foi solto.
             let novoStatus = mapaStatus[coluna.id.replace('col-', '')];
             
             const tarefa = tarefas.find(t => t.id === idItemArrastado); 
